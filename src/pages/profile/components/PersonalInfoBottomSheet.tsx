@@ -19,11 +19,13 @@ import {
 interface PersonalInfoBottomSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  side?: "bottom" | "right";
 }
 
 export function PersonalInfoBottomSheet({
   open,
   onOpenChange,
+  side = "bottom",
 }: PersonalInfoBottomSheetProps) {
   const { currentUser } = useAuth();
 
@@ -33,8 +35,12 @@ export function PersonalInfoBottomSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        className="rounded-t-3xl px-4 pb-8 pt-4 sm:max-w-md mx-auto max-h-[85vh] overflow-y-auto"
+        side={side}
+        className={
+          side === "right"
+            ? "w-full sm:max-w-md px-4 pb-8 pt-4 overflow-y-auto"
+            : "rounded-t-3xl px-4 pb-8 pt-4 sm:max-w-md mx-auto max-h-[85vh] overflow-y-auto"
+        }
       >
         <SheetHeader className="text-left pb-3 border-b border-slate-100">
           <SheetTitle className="text-base font-bold text-slate-900 flex items-center gap-2">

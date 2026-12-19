@@ -5,13 +5,15 @@ import {
   TooltipProvider,
   useIsMobile,
 } from "@Team-Trung-Vu-Khang/eco-shared-ui";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import AppRouter from "./AppRouter";
 import { AppLoadingState } from "./components/AppLoadingState";
+import { getAppAccountMenuItems } from "./config/menu";
 import { AuthWrapper } from "./features/auth/components/AuthWrapper";
 import { useRegions } from "./features/farm/hooks/useRegions";
 import { useSelectedWorkspaceId } from "./features/workspace";
 import { OnboardRegionDialog } from "./pages/region-chart/region-basic-distribution/components/OnboardRegionDialog";
+import { PersonalInfoBottomSheet } from "./pages/profile/components/PersonalInfoBottomSheet";
 
 import { WorkspaceChangeHandler } from "./components/WorkspaceChangeHandler";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -108,6 +110,11 @@ function App() {
   // Điện thoại mặc định dùng giao diện mobile (bottom nav); người dùng có thể
   // chuyển về giao diện hiện tại trong trang Tài khoản.
   const useMobileApp = isMobile && mobileUiMode === "app";
+  const [isPersonalInfoOpen, setIsPersonalInfoOpen] = useState(false);
+  const accountMenuItems = useMemo(
+    () => getAppAccountMenuItems(() => setIsPersonalInfoOpen(true)),
+    [],
+  );
 
   const content = (
     <Suspense fallback={<AppLoadingState />}>
@@ -134,7 +141,14 @@ function App() {
             </MobileAppLayout>
           </MobileRouteGuard>
         ) : (
-          <AdminLayout isDev>{content}</AdminLayout>
+          <AdminLayout isDev accountMenuItems={accountMenuItems}>
+            {content}
+            <PersonalInfoBottomSheet
+              side="right"
+              open={isPersonalInfoOpen}
+              onOpenChange={setIsPersonalInfoOpen}
+            />
+          </AdminLayout>
         )}
         {isMobile && mobileUiMode === "classic" && <SwitchToMobileAppButton />}
         <RadixToaster />

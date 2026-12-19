@@ -140,12 +140,21 @@ const InvalidateMapSize = () => {
   const map = useMap();
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => map.invalidateSize());
-    const timer = window.setTimeout(() => map.invalidateSize(), 200);
+    const invalidate = () => map.invalidateSize({ animate: false });
+    const frame = window.requestAnimationFrame(invalidate);
+    const timer = window.setTimeout(invalidate, 250);
+
+    const container = map.getContainer();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => invalidate())
+        : null;
+    observer?.observe(container);
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
+      observer?.disconnect();
     };
   }, [map]);
 
@@ -203,8 +212,8 @@ const MapLayout = ({
 }: MapLayoutProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   return (
-    <div className="grid h-full w-full flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_300px] md:overflow-hidden">
-      <div className="relative z-0 h-96 min-h-96 min-w-0 overflow-hidden rounded-lg border md:h-full">
+    <div className="grid min-h-0 w-full flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden">
+      <div className="relative z-0 min-w-0 overflow-hidden rounded-lg border max-md:h-96 max-md:min-h-96 md:h-full md:min-h-0">
         <MapContainer
           center={[center.lat, center.lng]}
           zoom={14}
@@ -822,8 +831,11 @@ export const AreaMapStep = ({ markerIcon }: AreaMapStepProps) => {
         )}
 
         <Dialog open={isFullscreen} onOpenChange={setIsFullscreen}>
-          <DialogContent className="max-w-[95vw] h-[95vh] p-0 flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b p-4">
+          <DialogContent
+            mobileVariant="fullscreen"
+            className="flex h-[95vh] max-h-[95vh] w-[95vw] max-w-[95vw] flex-col gap-0 overflow-hidden p-0 sm:p-0"
+          >
+            <div className="flex shrink-0 items-center justify-between border-b px-4 py-3">
               <h2 className="text-lg font-semibold">Bản đồ vị trí</h2>
             </div>
             {isFullscreen && (

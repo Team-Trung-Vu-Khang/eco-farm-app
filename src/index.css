@@ -72,3 +72,8 @@
 .animate-fade-out {
   animation: fadeOut 0.2s ease-in-out forwards;
 }
+
+/* Ẩn thanh copyright/attribution của Leaflet (kể cả khi map truyền attributionControl=true) */
+.leaflet-control-attribution {
+  display: none !important;
+}
