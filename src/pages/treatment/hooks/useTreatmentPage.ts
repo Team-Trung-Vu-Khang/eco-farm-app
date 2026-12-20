@@ -20,7 +20,6 @@ export function useTreatmentPage() {
   const {
     treatments: data,
     deleteTreatment,
-    updateTreatment,
     addTreatment,
   } = useTreatmentStore();
 

@@ -1,52 +1,66 @@
-import { Card, CardContent } from "@Team-Trung-Vu-Khang/eco-shared-ui";
-import { Folder } from "lucide-react";
+import type { severityConfig as SeverityConfig } from "../data/treatment.data";
 
 interface TreatmentSeverityStatsProps {
   severityCounts: Record<string, number>;
-  severityConfig: Record<
-    string,
-    {
-      label: string;
-      strategy: string;
-      iconColor: string;
-      gradient: string;
-    }
-  >;
+  severityConfig: typeof SeverityConfig;
+  value: string;
+  onChange: (severity: string) => void;
 }
 
+/** Thanh mức độ bệnh: vừa thống kê, vừa là bộ lọc mức độ duy nhất của trang. */
 export function TreatmentSeverityStats({
   severityCounts,
   severityConfig,
+  value,
+  onChange,
 }: TreatmentSeverityStatsProps) {
+  const total = Object.values(severityCounts).reduce((sum, n) => sum + n, 0);
+  const options = [
+    { key: "", name: "Tất cả", hint: "Mọi mức độ", dot: "", count: total },
+    ...Object.entries(severityConfig).map(([key, config]) => ({
+      key,
+      name: config.label.replace(" - ", " "),
+      hint: config.strategy,
+      dot: config.dot,
+      count: severityCounts[key] || 0,
+    })),
+  ];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-      {(Object.entries(severityConfig) as [string, (typeof severityConfig)[string]][]).map(
-        ([key, config]) => (
-          <Card
-            key={key}
-            className={`bg-gradient-to-r ${config.gradient} shadow-sm overflow-hidden border-2`}
+    <div
+      role="group"
+      aria-label="Lọc theo mức độ bệnh"
+      className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:grid-cols-3! xl:grid-cols-6!"
+    >
+      {options.map((option) => {
+        const active = value === option.key;
+        return (
+          <button
+            key={option.key || "all"}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(active ? "" : option.key)}
+            className={`flex cursor-pointer items-start justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
+              active ? "bg-emerald-50 ring-1 ring-emerald-600" : "hover:bg-slate-50"
+            }`}
           >
-            <CardContent className="p-4 flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <div className={`p-2.5 rounded-xl ${config.iconColor} ring-1`}>
-                  <Folder className="w-5 h-5" />
-                </div>
-                <p className="text-2xl font-bold font-display text-gray-900 leading-none">
-                  {severityCounts[key] || 0}
-                </p>
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-xs font-bold text-gray-800 tracking-tight">
-                  Mức độ: {config.label.split(" - ")[1]}
-                </p>
-                <p className="text-[10px] font-medium text-gray-500 uppercase leading-none">
-                  ({config.strategy})
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ),
-      )}
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                {option.dot && (
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${option.dot}`} />
+                )}
+                {option.name}
+              </span>
+              <span className="mt-0.5 block text-xs text-slate-600">
+                {option.hint}
+              </span>
+            </span>
+            <span className="text-sm font-semibold tabular-nums text-slate-700">
+              {option.count}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

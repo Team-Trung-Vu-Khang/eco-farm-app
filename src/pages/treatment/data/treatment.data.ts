@@ -58,6 +58,7 @@ export const ppeOptions = [
 export const severityConfig = {
   M0: {
     label: "M0 - Phòng",
+    dot: "bg-emerald-500",
     strategy: "Ngăn xuất hiện",
     description: "Chưa có bệnh / rất ít",
     color: "text-green-700 bg-green-50 border-green-200 ring-green-500/20",
@@ -66,6 +67,7 @@ export const severityConfig = {
   },
   M1: {
     label: "M1 - Chớm",
+    dot: "bg-lime-500",
     strategy: "Khoanh vùng nhanh",
     description: "1-2 cây/điểm",
     color:
@@ -75,6 +77,7 @@ export const severityConfig = {
   },
   M2: {
     label: "M2 - Vừa",
+    dot: "bg-amber-500",
     strategy: "Dập triệu chứng",
     description: "Nhiều điểm rải rác",
     color: "text-amber-700 bg-amber-50 border-amber-200 ring-amber-500/20",
@@ -83,6 +86,7 @@ export const severityConfig = {
   },
   M3: {
     label: "M3 - Nặng",
+    dot: "bg-orange-600",
     strategy: "Chặn lan + giảm thiệt hại",
     description: "Lan nhanh, ảnh hưởng đọt/hoa/trái",
     color: "text-orange-700 bg-orange-50 border-orange-200 ring-orange-500/20",
@@ -91,6 +95,7 @@ export const severityConfig = {
   },
   M4: {
     label: "M4 - Khủng hoảng",
+    dot: "bg-red-600",
     strategy: "Cứu vườn",
     description: "Nguy cơ chết cây/thiệt hại lớn",
     color: "text-red-700 bg-red-50 border-red-200 ring-red-500/20",
@@ -694,7 +699,7 @@ export const initialTreatments: Treatment[] = [
     id: 3,
     code: "ICU-PHYT-2026",
     name: "Cấp cứu Xì mủ Sầu riêng diện rộng",
-    cropType: "Cây ăn trái",
+    cropType: "Cây ăn quả",
     crop: "Sầu riêng",
     variety: "Nâng cao",
     disease: "Xì mủ (Phytophthora)",

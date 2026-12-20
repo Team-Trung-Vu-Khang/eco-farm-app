@@ -9,7 +9,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Badge,
 } from "@Team-Trung-Vu-Khang/eco-shared-ui";
 import { cropTypes, crops, diseases } from "../data/treatment.data";
 import type { SearchFilters } from "../types/treatment.types";
@@ -48,17 +47,17 @@ export function TreatmentSearchBar({
     : [];
 
   const activeFilterCount =
-    Object.values(filters).filter(Boolean).length - (filters.keyword ? 1 : 0);
+    [filters.cropType, filters.crop, filters.disease].filter(Boolean).length;
 
   return (
     <div className="space-y-3">
-      {/* Basic Search */}
       {/* Basic Search Row */}
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 z-20" />
           <Input
-            placeholder="Tìm kiếm phác đồ..."
+            aria-label="Tìm kiếm phác đồ"
+            placeholder="Tìm tên, mã, bệnh"
             value={filters.keyword}
             onChange={(e) => updateFilter("keyword", e.target.value)}
             className="pl-10 h-10 bg-gray-50 border-gray-200 focus:bg-white transition-colors w-full"
@@ -67,7 +66,9 @@ export function TreatmentSearchBar({
         <Button
           variant="outline"
           size="icon"
-          className={`h-10 w-10 shrink-0 border-gray-200 ${showAdvanced || activeFilterCount > 0 ? "bg-green-50 text-green-600 border-green-200" : "bg-white text-gray-400 hover:text-gray-600 hover:bg-gray-50"}`}
+          aria-label="Bộ lọc nâng cao"
+          aria-expanded={showAdvanced}
+          className={`h-10 w-10 shrink-0 border-gray-200 ${showAdvanced || activeFilterCount > 0 ? "bg-green-50 text-green-600 border-green-200" : "bg-white text-slate-600 hover:bg-slate-50"}`}
           onClick={() => setShowAdvanced(!showAdvanced)}
         >
           <Filter className="w-4 h-4" />
@@ -78,16 +79,23 @@ export function TreatmentSearchBar({
       {!showAdvanced && activeFilterCount > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {Object.entries(filters).map(([key, value]) => {
-            if (!value || key === "keyword") return null;
+            if (!value || key === "keyword" || key === "severity") return null;
             return (
-              <Badge
+              <button
                 key={key}
-                variant="secondary"
-                className="px-2 py-0.5 text-[10px] font-normal bg-green-50 text-green-700 hover:bg-green-100 cursor-pointer"
-                onClick={() => updateFilter(key as keyof SearchFilters, "all")}
+                type="button"
+                aria-label={`Bỏ lọc ${value}`}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-800 transition-colors hover:bg-emerald-100"
+                onClick={() =>
+                  onFiltersChange({
+                    ...filters,
+                    [key]: "",
+                    ...(key === "cropType" ? { crop: "", variety: "" } : {}),
+                  })
+                }
               >
-                {value} <X className="w-3 h-3 ml-1" />
-              </Badge>
+                {value} <X className="h-3 w-3" />
+              </button>
             );
           })}
         </div>
@@ -100,18 +108,21 @@ export function TreatmentSearchBar({
             {/* Loại cây & Cây trồng Row */}
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase text-gray-500 font-bold">
+                <Label className="text-xs font-medium text-slate-600">
                   Loại cây
                 </Label>
                 <Select
                   value={filters.cropType || "all"}
-                  onValueChange={(value) => {
-                    updateFilter("cropType", value);
-                    updateFilter("crop", "");
-                    updateFilter("variety", "");
-                  }}
+                  onValueChange={(value) =>
+                    onFiltersChange({
+                      ...filters,
+                      cropType: value === "all" ? "" : value,
+                      crop: "",
+                      variety: "",
+                    })
+                  }
                 >
-                  <SelectTrigger className="h-8 text-xs">
+                  <SelectTrigger className="h-9 text-sm">
                     <SelectValue placeholder="Tất cả" />
                   </SelectTrigger>
                   <SelectContent>
@@ -126,18 +137,21 @@ export function TreatmentSearchBar({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase text-gray-500 font-bold">
+                <Label className="text-xs font-medium text-slate-600">
                   Cây trồng
                 </Label>
                 <Select
                   value={filters.crop || "all"}
-                  onValueChange={(value) => {
-                    updateFilter("crop", value);
-                    updateFilter("variety", "");
-                  }}
+                  onValueChange={(value) =>
+                    onFiltersChange({
+                      ...filters,
+                      crop: value === "all" ? "" : value,
+                      variety: "",
+                    })
+                  }
                   disabled={!filters.cropType}
                 >
-                  <SelectTrigger className="h-8 text-xs">
+                  <SelectTrigger className="h-9 text-sm">
                     <SelectValue placeholder="Tất cả" />
                   </SelectTrigger>
                   <SelectContent>
@@ -152,17 +166,17 @@ export function TreatmentSearchBar({
               </div>
             </div>
 
-            {/* Bệnh & Mức độ Row */}
-            <div className="grid grid-cols-2 gap-2">
+            {/* Bệnh/Sâu */}
+            <div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase text-gray-500 font-bold">
+                <Label className="text-xs font-medium text-slate-600">
                   Bệnh/Sâu
                 </Label>
                 <Select
                   value={filters.disease || "all"}
                   onValueChange={(value) => updateFilter("disease", value)}
                 >
-                  <SelectTrigger className="h-8 text-xs">
+                  <SelectTrigger className="h-9 text-sm">
                     <SelectValue placeholder="Tất cả" />
                   </SelectTrigger>
                   <SelectContent>
@@ -175,49 +189,7 @@ export function TreatmentSearchBar({
                   </SelectContent>
                 </Select>
               </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] uppercase text-gray-500 font-bold">
-                  Mức độ
-                </Label>
-                <Select
-                  value={filters.severity || "all"}
-                  onValueChange={(value) => updateFilter("severity", value)}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="Tất cả" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tất cả</SelectItem>
-                    <SelectItem value="M0">M0 - Phòng</SelectItem>
-                    <SelectItem value="M1">M1 - Chớm</SelectItem>
-                    <SelectItem value="M2">M2 - Vừa</SelectItem>
-                    <SelectItem value="M3">M3 - Nặng</SelectItem>
-                    <SelectItem value="M4">M4 - Khủng hoảng</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
             </div>
-
-            {/* Trạng thái */}
-            {/* <div className="space-y-1.5">
-              <Label className="text-[10px] uppercase text-gray-500 font-bold">
-                Trạng thái
-              </Label>
-              <Select
-                value={filters.status || "all"}
-                onValueChange={(value) => updateFilter("status", value)}
-              >
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Tất cả" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tất cả</SelectItem>
-                  <SelectItem value="active">Đang áp dụng</SelectItem>
-                  <SelectItem value="inactive">Không áp dụng</SelectItem>
-                </SelectContent>
-              </Select>
-            </div> */}
           </div>
 
           <div className="flex justify-between pt-2">
