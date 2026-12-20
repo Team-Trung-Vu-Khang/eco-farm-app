@@ -87,6 +87,7 @@ export interface TreatmentAttachment {
   name: string;
   fileType: "pdf" | "image" | "video";
   size: string;
+  url?: string;
 }
 
 export interface DocumentAsset {

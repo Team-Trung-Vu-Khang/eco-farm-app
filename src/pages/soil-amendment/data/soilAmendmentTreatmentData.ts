@@ -1121,6 +1121,7 @@ export const responsibleUnitOptions = [
   { label: "Phòng lab đất", value: "soil-lab" },
   { label: "Nhóm kỹ thuật chi nhánh", value: "branch-team" },
   { label: "Hội đồng chuyên gia", value: "expert-council" },
+  { label: "Phòng Kỹ thuật NN", value: "tech_dept" },
 ] as const;
 
 export const applicableObjectOptions = [

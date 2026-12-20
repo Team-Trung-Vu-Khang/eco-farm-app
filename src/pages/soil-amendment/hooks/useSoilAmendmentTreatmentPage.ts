@@ -5,6 +5,7 @@ import {
   initialTreatmentPlans,
 } from "../data/soilAmendmentTreatmentData";
 import type { TreatmentPlan, TreatmentPlanFormData } from "../types/treatment";
+import { cleanTreatmentPlanForm } from "../utils/soil-treatment-form";
 
 function normalizeTreatmentPlanForm(
   plan?: Partial<TreatmentPlan> | null,
@@ -36,7 +37,6 @@ export function useSoilAmendmentTreatmentPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteItem, setDeleteItem] = useState<TreatmentPlan | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<TreatmentPlan | null>(null);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
@@ -79,27 +79,24 @@ export function useSoilAmendmentTreatmentPage() {
     [data, resolvedSelectedId],
   );
 
-  const stats = useMemo(
-    () => ({
-      planning: data.filter((item) => item.status === "planning").length,
-      inProgress: data.filter((item) => item.status === "in_progress").length,
-      completed: data.filter((item) => item.status === "completed").length,
-    }),
+  const statusCounts = useMemo(
+    () =>
+      data.reduce<Record<string, number>>((counts, item) => {
+        counts[item.status] = (counts[item.status] ?? 0) + 1;
+        return counts;
+      }, {}),
     [data],
   );
 
   const handleCreate = () => {
     setEditingItem(null);
     setFormData(normalizeTreatmentPlanForm());
-    setSelectedId(null);
-    setFormOpen(true);
   };
 
   const handleEdit = (item: TreatmentPlan) => {
     setEditingItem(item);
     setSelectedId(item.id);
     setFormData(normalizeTreatmentPlanForm(item));
-    setFormOpen(true);
   };
 
   const handleDelete = (item: TreatmentPlan) => {
@@ -198,17 +195,8 @@ export function useSoilAmendmentTreatmentPage() {
   };
 
   const handleSubmit = () => {
-    if (!formData.code || !formData.name || !formData.zone) {
-      toast({
-        title: "Thiếu thông tin",
-        description: "Vui lòng nhập mã, tên và khu vực của phác đồ",
-        variant: "destructive",
-      });
-      return;
-    }
-
     const normalizedPayload = {
-      ...normalizeTreatmentPlanForm(formData),
+      ...cleanTreatmentPlanForm(normalizeTreatmentPlanForm(formData)),
       objectives: formData.goalTags || formData.objectives || [],
       goalTags: formData.goalTags || formData.objectives || [],
       selectedMethods: [
@@ -236,15 +224,16 @@ export function useSoilAmendmentTreatmentPage() {
         ...(normalizedPayload as TreatmentPlan),
         id: Math.max(...data.map((item) => item.id), 0) + 1,
         status: "planning",
-        procedures: [],
+        procedures: normalizedPayload.procedures ?? [],
         seasonalPhases: [],
       };
       setData((prev) => [newItem, ...prev]);
       setSelectedId(newItem.id);
+      // Bộ lọc đang bật có thể che mất phác đồ vừa tạo.
+      handleResetFilters();
       toast({ title: "Thành công", description: "Đã tạo phác đồ mới" });
     }
 
-    setFormOpen(false);
   };
 
   return {
@@ -254,7 +243,6 @@ export function useSoilAmendmentTreatmentPage() {
     filterIntensity,
     filterStatus,
     formData,
-    formOpen,
     handleConfirmDelete,
     handleCreate,
     handleDelete,
@@ -267,10 +255,9 @@ export function useSoilAmendmentTreatmentPage() {
     setFilterIntensity,
     setFilterStatus,
     setFormData,
-    setFormOpen,
     setSearchKeyword,
     setSelectedId,
-    stats,
+    statusCounts,
     handleDuplicate,
     handleResetFilters,
   };
